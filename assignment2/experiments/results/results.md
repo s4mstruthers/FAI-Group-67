@@ -1,4 +1,4 @@
-# Experiment results (458 games from results.csv)
+# Experiment results (538 games from results.csv)
 
 
 ## ablation: board empty-3x3, 1.0 s per move
@@ -39,6 +39,9 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | a2_hybrid | a2_mcts | 10 | 10 | 0 | 0 | 100% | 72%-100% | 0.002 | +24.4 | 100% | 100% | 0.2 / 0.0 | 0 |
 | a2_hybrid | a2_alphabeta | 10 | 10 | 0 | 0 | 100% | 72%-100% | 0.002 | +16.9 | 100% | 100% | 0.0 / 0.0 | 0 |
+| a2_alphabeta | a2_mcts | 10 | 0 | 0 | 10 | 0% | 0%-28% | 0.002 | -14.0 | 0% | 0% | 0.0 / 0.0 | 0 |
+| team67_A2 | team67_A1 | 10 | 10 | 0 | 0 | 100% | 72%-100% | 0.002 | +39.8 | 100% | 100% | 0.0 / 6.3 | 0 |
+| team67_A2 | greedy_player | 10 | 10 | 0 | 0 | 100% | 72%-100% | 0.002 | +41.9 | 100% | 100% | 0.0 / 4.9 | 0 |
 
 ## main: board empty-3x3, 1.0 s per move
 
@@ -61,6 +64,16 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | team67_A2 | greedy_player | 2 | 2 | 0 | 0 | 100% | 34%-100% | 0.500 | +11.0 | 100% | 100% | 0.0 / 0.0 | 0 |
 
+## time: board empty-3x3, 0.5 s per move
+
+| A | B | games | A wins | draws | B wins | A score rate | 95% CI | p-value | avg margin | A as first | A as second | taboo A / B | forfeits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| a2_alphabeta | a2_mcts | 10 | 0 | 1 | 9 | 5% | 1%-34% | 0.004 | -11.5 | 10% | 0% | 0.0 / 0.0 | 0 |
+| a2_alphabeta | a2_hybrid | 10 | 2 | 0 | 8 | 20% | 6%-51% | 0.109 | -8.4 | 0% | 40% | 0.1 / 0.0 | 0 |
+| a2_mcts | a2_hybrid | 10 | 1 | 0 | 9 | 10% | 2%-40% | 0.021 | -19.6 | 20% | 0% | 0.0 / 0.2 | 0 |
+| team67_A2 | team67_A1 | 10 | 10 | 0 | 0 | 100% | 72%-100% | 0.002 | +36.8 | 100% | 100% | 0.0 / 6.0 | 0 |
+| team67_A2 | greedy_player | 10 | 10 | 0 | 0 | 100% | 72%-100% | 0.002 | +36.6 | 100% | 100% | 0.0 / 4.3 | 0 |
+
 ## tune: board empty-3x3, 1.0 s per move
 
 | A | B | games | A wins | draws | B wins | A score rate | 95% CI | p-value | avg margin | A as first | A as second | taboo A / B | forfeits |
@@ -76,6 +89,6 @@
 
 ## Advantage of moving first (all games)
 
-The first player won 226 of 457 decided games (49%); sign test p = 0.852.
+The first player won 265 of 536 decided games (49%); sign test p = 0.829.
 
 Note: this pools all pairings, so it only shows whether a first-move advantage exists at all. Every pairing is balanced (each agent starts half of the games), so the comparisons above are not biased by it.

@@ -8,6 +8,8 @@ the `*_player/` folders, `boards/`) and `team67_A1/` are untouched.
 |---|---|
 | `../team67_A2/` | **The agent we submit.** Must sit in the repository root, next to `simulate_game.py` |
 | `ANALYSIS.md` | Design notes: problem analysis, ideas considered, the agents, the experiment plan, first results |
+| `HANDOFF.md` | Where things stand, the real-oracle results so far, and next steps |
+| `A2_explainer_methods_and_results.pdf` | Illustrated explainer of every method tried and the results, for the team. LLM-assisted: not report text |
 | `agents/` | Experiment agents: tiny subclasses of `team67_A2` that only change a setting |
 | `experiments/run_experiments.py` | Plays the matches (through the unchanged `simulate_game.py`) and logs every game to CSV |
 | `experiments/analyse_results.py` | Turns the CSV into tables with confidence intervals and significance tests |
@@ -46,10 +48,10 @@ python simulate_game.py --first=team67_A2 --second=greedy_player --board=boards/
 python assignment2/experiments/run_experiments.py --list             # what is available
 python assignment2/experiments/run_experiments.py smoke              # 2-minute check that the setup works
 python assignment2/experiments/run_experiments.py main --workers 4   # E1: round robin
-python assignment2/experiments/run_experiments.py time --workers 4   # E2: other thinking times
+python assignment2/experiments/run_experiments.py time --workers 4   # E2: 0.5 s per move
 python assignment2/experiments/run_experiments.py ablation --workers 4   # E3
 python assignment2/experiments/run_experiments.py boards --workers 4     # E4: other board sizes
-python assignment2/experiments/run_experiments.py long --workers 4       # E2b: hybrid vs the other searches at 5 s
+python assignment2/experiments/run_experiments.py long --workers 4       # E2b: the same pairings at 5 s per move
 python assignment2/experiments/run_experiments.py tune --workers 4       # E5: screening of the hybrid's settings
 python assignment2/experiments/analyse_results.py                    # tables + statistics
 ```

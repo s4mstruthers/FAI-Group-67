@@ -13,8 +13,8 @@ re-deriving anything. Read `ANALYSIS.md` for the reasoning behind the design.
 | `assignment2/experiments/` (runner + statistics) | Written, ran end to end in the sandbox |
 | `assignment2/ANALYSIS.md`, `README.md` | Written |
 | Real oracle check and smoke test | Done on Sam's Mac, 30 Nov 2026 – see section 2 |
-| `main`, `boards`, `ablation`, `tune` and part of `long` (5 s) against the real oracle | Done 30 Nov 2026 – see section 4 |
-| `time` (0.5 s) and the other three pairings of `long` | Started 30 Nov 2026, not yet in this note – see section 5 |
+| All experiments against the real oracle (`main`, `boards`, `time`, `long`, `ablation`, `tune`) | Done 30 Nov 2026 – see section 4 |
+| `A2_explainer_methods_and_results.pdf` | Written 30 Nov 2026. LLM-assisted explainer of the methods and results for the team; not report text |
 | Git | Nothing committed. All of the above is untracked |
 
 The repository also had nine deleted `team67_A1-*-match-result.txt` files as
@@ -84,8 +84,9 @@ Still open after this check:
 
 ### 4.2 Real oracle, Sam's Mac, 30 Nov 2026
 
-Raw data: `experiments/results/results.csv` (2 smoke, 200 main, 16 boards
-and 20 long games, plus whatever was run later); tables:
+Raw data: `experiments/results/results.csv` (538 games: 2 smoke, 200 main,
+16 boards, 50 time, 50 long, 60 ablation, 160 tune; all ended on score);
+tables:
 `experiments/results/results.md`. Run with `--workers 4` on a Mac with
 4 performance and 6 efficiency cores.
 
@@ -138,22 +139,32 @@ rejected moves of its own. No game hung.
 * In four of those 15 replays `team67_A2` had one rejected move, each with 9
   or fewer cells empty, and won the game. This fits a deliberate pass.
 
-**`long`** – 5 s per move, empty 3x3, 10 games per pairing, each agent
-starting half of them. `long` is the 5 s half of the time experiment (see
-section 5, step 2). The table has the two pairings finished so far, the
-hybrid against the other two searches. All 20 games ended on score; no
-forfeits.
+**`time` and `long`** – the time experiment: `time` at 0.5 s per move and
+`long` at 5 s, empty 3x3, 10 games per pairing, each agent starting half of
+them. The 1 s column repeats `main` (20 games). All 100 games ended on
+score; no forfeits. Cells are wins of A – wins of B.
 
-| A | B | A wins | Draws | B wins | Avg margin for A | Rejected per game, A / B |
-|---|---|---|---|---|---|---|
-| hybrid | MCTS | 10 | 0 | 0 | +24.4 | 0.2 / 0.0 |
-| hybrid | alpha-beta | 10 | 0 | 0 | +16.9 | 0.0 / 0.0 |
+| A | B | 0.5 s | 1 s | 5 s |
+|---|---|---|---|---|
+| hybrid | alpha-beta | 8–2 | 19–1 | 10–0 |
+| hybrid | MCTS | 9–1 | 18–2 | 10–0 |
+| MCTS | alpha-beta | 9–0 (1 draw) | 18–2 | 10–0 |
+| `team67_A2` | A1 | 10–0 | 20–0 | 10–0 |
+| `team67_A2` | greedy | 10–0 | 20–0 | 10–0 |
 
-* The hybrid is at least as dominant at 5 s as at 1 s (sign test p = 0.002
-  for each pairing), so more thinking time does not favour plain MCTS over it.
-* Other games were being played on the same machine during part of this run
-  (profiling and 8 extra games against greedy), so the agents had slightly
-  less CPU than in `main`. Both sides of a game were affected alike.
+* The order hybrid > MCTS > alpha-beta holds at all three times, and the
+  hybrid's lead grows with time. 8–2 on its own has p = 0.11; every 10–0 has
+  p = 0.002.
+* More time does not help A1: against `team67_A2` it averaged 4.1 points at
+  0.5 s, 4.3 at 1 s and 3.3 at 5 s, with about 6 rejected moves per game at
+  every time. Average margins for `team67_A2`: +36.8, +37.5, +39.8 against
+  A1 and +36.6, +38.4, +41.9 against greedy.
+* Unlike in the sandbox (alpha-beta ahead of MCTS at 0.1 s, hybrid level with
+  alpha-beta at 0.3 s), MCTS was ahead of alpha-beta already at 0.5 s here.
+  Nothing below 0.5 s was tested with the real oracle.
+* Other work shared the machine during the first 20 `long` games (hybrid
+  against MCTS and alpha-beta): profiling and 8 extra games against greedy.
+  Both sides of a game were affected alike.
 
 **`ablation`** – 1 s per move, empty 3x3, 20 games per pairing, each agent
 starting half of them. All 60 games ended on score; no forfeits.
@@ -210,35 +221,33 @@ against the unchanged hybrid (new experiment `tune`, eight new folders in
   `border` mode, 3x3 in `random` mode, and the pre-filled `board-2x2.txt` and
   `board-2x3.txt` (which start with taboo moves). `team67_A2` won all 8 on
   score, no errors.
-* Timings on 3x3 positions from quick self-play (measured while other games
-  were running, so slightly pessimistic): ranking all cells 3 moves deep
-  takes under 0.1 s, 4 deep up to 0.6 s; MCTS does about 4 000 playouts per
-  second early and 17 000 late in the game; the exact endgame search
-  (including the pass check) takes 0.3–0.6 s at 14 empty cells, about 2 s at
-  16 and 9 s or more at 18. So at 14 the exact search fits a 1 s move on this
-  Mac, with little margin on slower hardware; if it does not finish, the
-  agent plays alpha-beta's best move so far.
+* Timings on 3x3 positions from three quick self-play games, measured on
+  the idle machine: ranking all cells 3 moves deep takes about 0.02 s
+  (median; 0.4 s in the slowest of 21 positions); MCTS does about 5 000
+  playouts per second early and 22 000 late in the game; the exact endgame
+  search (including the pass check) takes 0.3–0.5 s at 14 empty cells,
+  1.4–2.0 s at 16, 7–10 s at 18 and more than 10 s at 20. So at 14 the exact
+  search fits a 1 s move on this Mac, with little margin on slower hardware;
+  if it does not finish, the agent plays alpha-beta's best move so far.
+* Search depth within 1 s on two example positions (23 and 47 cells filled):
+  A1 completes 2 and 3 moves of look-ahead with 112 and 44 choices per turn;
+  A2's alpha-beta completes 5 and 7 with 30 and 23 choices.
 * Code read-through of `team67_A2/`: no defects found. The solver is
   complete (the node budget only triggers a restart), so "unsolvable" from
   it is a proof, which the deliberate pass relies on.
 
-Not yet in this note: the 0.5 s games (`time`) and MCTS against alpha-beta
-and the hybrid against A1 and greedy at 5 s (`long`), which were started on
-30 Nov 2026. Not tested at all: matches above 5 s per move (Momotor goes up
-to 10 s), beyond the two single games above.
+Not tested with the real oracle: matches above 5 s per move (Momotor goes
+up to 10 s), beyond the two single games above; anything below 0.5 s; and
+any opponent other than greedy, A1 and our own variants.
 
 ## 5. Next steps, in order
 
 1. ~~Section 2 above (real oracle, smoke test).~~ Done 30 Nov 2026.
-2. `main`, `boards`, `ablation` and `tune` are done (section 4.2). The time
-   experiment is now split in `run_experiments.py`: `time` plays its five
-   pairings at 0.5 s only (50 games, about 10 min with 4 workers) and `long`
-   plays the same five pairings at 5 s (50 games, of which 20 are done; the
-   other 30 take about 55 min). Both were started on 30 Nov 2026 with
-   `run_experiments.py <name> --workers 4`; check `results.csv` for
-   `time` rows and for 50 `long` rows, and re-run the same commands if any
-   are missing. Runs can be interrupted; re-running the same command plays
-   only the missing games.
+2. ~~Run the experiments.~~ All done 30 Nov 2026 (section 4.2). The time
+   experiment is split in `run_experiments.py`: `time` plays its five
+   pairings at 0.5 s (about 10 min with 4 workers) and `long` plays the same
+   five pairings at 5 s (about 95 min). To add games, pass a larger
+   `--games`; re-running a command plays only the games that are missing.
 3. A first screening of these settings found nothing to change (`tune`,
    section 4.2); `FIRST_REPORT` and `DEFAULT_WEIGHTS` were not screened.
    Further tuning is only worth it with far more games. Original step:
