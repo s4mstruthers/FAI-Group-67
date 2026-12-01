@@ -57,3 +57,12 @@ python make_submission.py team67_A1
 
 This plays a test game and writes `team67_A1.zip` containing only the module files.
 One person uploads it to Canvas.
+
+The A2 zip must also contain the unchanged A1 agent. `--also` packs a second folder into
+the same zip:
+
+```
+python make_submission.py team67_A2 --also team67_A1
+```
+
+This plays a test game with each agent and writes `team67_A2.zip` with both folders in it.

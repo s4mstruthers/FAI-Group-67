@@ -259,8 +259,17 @@ any opponent other than greedy, A1 and our own variants.
    `a2_nopass`) and a pairing in `EXPERIMENTS` in `run_experiments.py`.
 4. ~~Decide from the `ablation` results whether the deliberate pass stays
    (`ALLOW_PASS`).~~ Decided 30 Nov 2026: it stays (17–3, section 4.2).
-5. Extend `make_submission.py`: the A2 zip must contain `team67_A2/` and the
-   unchanged `team67_A1/`; the script currently packs one folder.
+5. ~~Extend `make_submission.py`: the A2 zip must contain `team67_A2/` and the
+   unchanged `team67_A1/`; the script currently packs one folder.~~ Done
+   30 Nov 2026. Build the zip with
+   `python make_submission.py team67_A2 --also team67_A1`: it plays one test
+   game per folder and writes `team67_A2.zip` with both folders at the top
+   level. Checked: the zip holds 11 `.py` files and nothing else, both folders
+   are identical to the repository, `team67_A1/` is unchanged since commit
+   `47248b0`, and a game `team67_A2` against `team67_A1` played from the
+   unpacked zip ran normally (43–6). The zip is not in git (`*.zip` is
+   ignored): rebuild it before uploading. Whether the zip has to carry the A1
+   folder was taken from `ANALYSIS.md`, not re-read in the assignment text.
 6. Ideas not built: re-using the MCTS tree between turns via save/load; RAVE.
 
 ## 6. Rules that must keep holding

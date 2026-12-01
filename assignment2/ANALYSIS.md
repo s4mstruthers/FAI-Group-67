@@ -386,8 +386,7 @@ Open ends, roughly in order of expected value:
 Submission checklist:
 
 * The zip must contain `team67_A2/` **and** the unchanged `team67_A1/`.
-  `make_submission.py` currently packs one folder, so it needs a small
-  extension (or two runs and a manual merge).
+  Build it with `python make_submission.py team67_A2 --also team67_A1`.
 * The grading server runs Python 3.10.9. The code uses `int.bit_count()`,
   which exists from Python 3.10 on, and nothing newer.
 * `team67_A2/` does not import anything from `assignment2/`, so it is
